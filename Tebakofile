@@ -109,43 +109,43 @@ ci:
 
 tools:
   repo: "tamatebako/tebako"
-  release: "v2.8.83"          # v2.8.24 ships spec 38's publish --oci (the
+  release: "v2.8.93"          # v2.8.24 ships spec 38's publish --oci (the
                              # dual-publish leg the OCI_REPO variable arms);
                              # every pin below is verified against the
                              # release's own SHA256SUMS.
   sha256:
     tebako:
-      macos-arm64: "c49c57d0cebbe9a547b4e1f30782b68123560d011190e9207c4db0c57b215fb9"
-      macos-x86_64: "2719242b77a1a1add718b92265eaeada2e6ca2d157f2c3c2725c8047e70105a6"
-      linux-gnu-x86_64: "6c046d0207895566acf02d2cf3990e4f0a3a82f2ea3961473b476c99a72fa932"
-      linux-gnu-arm64: "9cd4537470a0b81882f932c0a9c7916c3fb4c9ca8d4151e466e7fdce8219fff9"
-      linux-musl-x86_64: "117f6d303bf20d8cd6cdc1886546b7907535aada14044a32945f03cd487d0d5c"
-      linux-musl-arm64: "64300c82aee7847fb32b2f3f7cc815cf0fb32b3cefffd9b94a6bc98e01a8783d"
-      windows-ucrt64: "5b2ba381a59c0efbb97c69c864a26cae6736e7fd902f10f7ec49153ec039055b"
+      macos-arm64: "860d550f11f58e710d6967c17cba59d299fb2fe0a82344f1162c76c95437b260"
+      macos-x86_64: "370c9b2c101b6d681a91d59202c9052bcd24430fd0ccebc226aae5611e1639bc"
+      linux-gnu-x86_64: "d969f332e968006f8adde74716e6463baf047a88d3ad075610863bdf1fbff12d"
+      linux-gnu-arm64: "3bd986b4aaac85398c8c8fba672ad999a7574986dddb7c96d58ff6772db57b1c"
+      linux-musl-x86_64: "83d9f4ae1972c2bb5316589961262810df358f0db4c285c609235980571ec35a"
+      linux-musl-arm64: "7f478e45cf02265214d1e621097f34959d061ca1e8752ddc0755edd236ba91a4"
+      windows-ucrt64: "c55a1e45db1b122f2892b54f54dceeddd02992ba13db75b957a33b28d8153ef9"
     tfs:
-      macos-arm64: "a8c5481736801f72cd9c3da648ec208601187ac4335e19086bb5ea28c203feed"
-      macos-x86_64: "5003bd83fe93a5e707bbb519ee78ec01008f44a2e0d5ba32cbc59a349f03e8e8"
-      linux-gnu-x86_64: "126777314d562d74b8ff7aacc33256dc2fa0e248e7b6d914eac29679ddd728b2"
-      linux-gnu-arm64: "41472b8b936eb6c482bec4b595e8b80c21c6499492cf8d4128c980f362a4450c"
-      linux-musl-x86_64: "e0415f5b0186cb5c0030ec2a05559ff18a3bf00ad581fd6bab9531d8f2d4f272"
-      linux-musl-arm64: "da44712e6869734f5b562217877624310943b967b142912b077de576e242bfa6"
-      windows-ucrt64: "a965052e5ccc6e9589b17b4004d3b645650fb08cd16e34bf9b0651d882d24fdf"
+      macos-arm64: "533103cf34e4b55b425eacd1ae60c073dfc72a5a9ad30672e09ae4a66e32231d"
+      macos-x86_64: "fab1aa89d0b20f461103e3152cdb07ad7ddd2bb87ef56ff12b33a0fa714da2e9"
+      linux-gnu-x86_64: "6c889f1f06936dc95f0bd6be7e8a5ec689af0ae4cba729e30a7c732398447a00"
+      linux-gnu-arm64: "3d370ca988d37f0d57499af09b384b23f0d501577ccea5ba5af9f9e7bef7c232"
+      linux-musl-x86_64: "3f269ebc2939ee46fcb2f77d2df27d527a20db7c15f0cc6b5e9f6cdf57b6a99f"
+      linux-musl-arm64: "6632daa050e2f56031ca8474354dae8ee32cb8c439ac5201f93bf9631bc1c872"
+      windows-ucrt64: "aeb2d4a35f66a85b7d2fe1b3af2bd516b4a00d6a35308dc10f1c660203b7be45"
     tebako-pkg:
-      macos-arm64: "a8c5481736801f72cd9c3da648ec208601187ac4335e19086bb5ea28c203feed"
-      macos-x86_64: "5003bd83fe93a5e707bbb519ee78ec01008f44a2e0d5ba32cbc59a349f03e8e8"
-      linux-gnu-x86_64: "126777314d562d74b8ff7aacc33256dc2fa0e248e7b6d914eac29679ddd728b2"
-      linux-gnu-arm64: "41472b8b936eb6c482bec4b595e8b80c21c6499492cf8d4128c980f362a4450c"
-      linux-musl-x86_64: "e0415f5b0186cb5c0030ec2a05559ff18a3bf00ad581fd6bab9531d8f2d4f272"
-      linux-musl-arm64: "da44712e6869734f5b562217877624310943b967b142912b077de576e242bfa6"
-      windows-ucrt64: "a965052e5ccc6e9589b17b4004d3b645650fb08cd16e34bf9b0651d882d24fdf"
+      macos-arm64: "533103cf34e4b55b425eacd1ae60c073dfc72a5a9ad30672e09ae4a66e32231d"
+      macos-x86_64: "fab1aa89d0b20f461103e3152cdb07ad7ddd2bb87ef56ff12b33a0fa714da2e9"
+      linux-gnu-x86_64: "6c889f1f06936dc95f0bd6be7e8a5ec689af0ae4cba729e30a7c732398447a00"
+      linux-gnu-arm64: "3d370ca988d37f0d57499af09b384b23f0d501577ccea5ba5af9f9e7bef7c232"
+      linux-musl-x86_64: "3f269ebc2939ee46fcb2f77d2df27d527a20db7c15f0cc6b5e9f6cdf57b6a99f"
+      linux-musl-arm64: "6632daa050e2f56031ca8474354dae8ee32cb8c439ac5201f93bf9631bc1c872"
+      windows-ucrt64: "aeb2d4a35f66a85b7d2fe1b3af2bd516b4a00d6a35308dc10f1c660203b7be45"
     tebako-shim:
-      macos-arm64: "5218004513366aefe6ee85c6630f93f6e52bfb763d8af7b5dba45d402a9b86d3"
-      macos-x86_64: "8845bd7b2add5102f23d160e0e57165cea174bb9527871d0cfd0d0af8ff6103e"
-      linux-gnu-x86_64: "d7666ada6951f434d912e035bd91a2dcde583cc7a66b2a53159161c2c8310186"
-      linux-gnu-arm64: "4cc71c6bb87c914c86f14398fa375e34a59c95bc021a89e736ed1eeb3a5e7ec2"
-      linux-musl-x86_64: "2e85d0b693335447e19339cac36fb061a29f7a060df5c2ff741272686fa5ad9d"
-      linux-musl-arm64: "44ea01b55d499dd679c354106c4a7fd1f269c538467533c05d48fbf67b111370"
-      windows-ucrt64: "ac902e2679f908bf82d5205abca216416ee59815cea3c891658a50eba1d8c393"
+      macos-arm64: "de271683a37e1d91b8faacd974b834743ff145ed0466f315f8172d841efa35e4"
+      macos-x86_64: "e082c1d11a0d4b390591599d90e707dd9493f09dca5af7b31b8840aba54e50dc"
+      linux-gnu-x86_64: "e1b814d51988514e31b12331a5ccdabc223d21b02b5280e09e1c7d6a65189eaa"
+      linux-gnu-arm64: "43ddf20ec8fa7a40ec8421c83ddd554d04c41fb43371b49f0e1f9cdcc3e5c305"
+      linux-musl-x86_64: "e7e8f72b9f06be88c1832e49a0c9a211893b0cc8ec152313c28e3d20c581fcc5"
+      linux-musl-arm64: "a3d219705c7336446dd2a543a02c69add50270f40be45f0bb9f6baebc33a98b9"
+      windows-ucrt64: "61553064c5258015cdac5cc82d27f363467bb4d097eedf50c12c19a275c760f8"
 
 # Signing (spec 09 §9; the metanorma/hello pattern): the tamatebako CI
 # signing subkey signs every payload asset + the registry entry carries
