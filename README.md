@@ -91,6 +91,51 @@ A. **lxml VFS compat layer (`templates/lib/python/site-packages/tebako_lxml_vfs.
    (tebako repo). Remove this layer when the runtime line carrying that
    fix is the feedstock's floor.**
 
+## The SBOM lane (the metanorma#168 feedstock template)
+
+Every leg emits `xml2rfc-<version>-<asset-platform>.cdx.json`
+(CycloneDX 1.6) into its dist artifact, and the publish job ships it
+beside the payload with the same trust treatment as every other served
+name. tebako#1124's standing rules bind: components carry **purl +
+sha256**.
+
+- **Generation (per leg, tools/build).** The pinned CLI's `sbom` verb
+  (tebako#1120) in COMPLETE mode: `tebako sbom <image.tfs> --closure
+  closure/<version>-<triplet>.txt --ecosystem pypi --triplet <triplet>`.
+  All seven legs — including windows-ucrt — stage from a hashed wheel
+  closure, so every leg has an input of record. Deterministic: the
+  serial derives from the document's identity content and the timestamp
+  reads `SOURCE_DATE_EPOCH` pinned at the feedstock commit (the product
+  release's own `sbom_epoch` convention, spec 13 §5a); two runs on
+  unchanged inputs are byte-identical. **Activation is the pin, never a
+  workflow edit**: an older tools pin probes out and the step skips
+  LOUDLY until the automated pin roll brings a release carrying the
+  verb (the current v2.8.106 pin does).
+- **The input of record is the hashed closure TEXT
+  (`closure/<version>-<triplet>.txt`)** — the sha256-pinned wheel lock
+  the leg itself stages from (the verb's grammar is `<artifact>
+  <sha256>` / `<sha256> <artifact>` rows; the sha256sum spelling here
+  parses directly). The ecosystem word is **pypi** (PEP 427 wheel
+  names).
+- **Signing (the offline GPG lane).** The publish job produces a
+  detached `.cdx.json.asc` with the SAME CI signing subkey material
+  `tebako publish --sign` consumes (`TEBAKO_CI_SIGNING_KEY`, the
+  recipe's `signing.keyid`) — gpg is the detached-sign instrument for
+  files the CLI does not itself sign. Declared-signing + absent secret
+  fails closed before any upload; skip-if-current like the CLI's own
+  uploads. The SBOM joins the SLSA L3 attestation subjects.
+- **The registry sidecar.** Each platform entry gains the additive
+  `sbom: {artifact, sha256}` pin, re-rendered from the release's OWN
+  served digests by `tools/render_sbom_sidecars.rb` at every publish —
+  the L3 mirror-by-value rule, because the CLI's registry upsert
+  round-trips its serde model and drops unknown keys. Pre-SBOM readers
+  ignore the key (the registry evolution law).
+- **The smoke (report-only, never fails).** The publish job runs
+  osv-scanner over every staged SBOM — tebako#1124's universal
+  acceptance proof (parse OK / findings reported). osv-scanner is
+  pinned in Tebakofile's `sbom:` block, sha256-verified at fetch and
+  cross-checked against the release's own `osv-scanner_SHA256SUMS`.
+
 ## Layout (tebako-packages/index `templates/feedstock/` + conventions)
 
 - `Tebakofile` — upstream pin, pipstage runtime block, native members,
