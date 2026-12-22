@@ -110,7 +110,7 @@ sha256**.
   unchanged inputs are byte-identical. **Activation is the pin, never a
   workflow edit**: an older tools pin probes out and the step skips
   LOUDLY until the automated pin roll brings a release carrying the
-  verb (the current v2.8.106 pin does).
+  verb (the current v2.8.108 pin does).
 - **The input of record is the hashed closure TEXT
   (`closure/<version>-<triplet>.txt`)** — the sha256-pinned wheel lock
   the leg itself stages from (the verb's grammar is `<artifact>
