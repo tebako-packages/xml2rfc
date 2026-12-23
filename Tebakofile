@@ -147,6 +147,25 @@ tools:
       linux-musl-arm64: "cc2f2459698639e0bd4a29b1ba9fb639486c53ec6449623d33abc33c7c80f1ca"
       windows-ucrt64: "69ff71aa9a74215c1a58f15ec8cf9935041321d6386c2c48352c66fc96496afd"
 
+# The SBOM lane (replicating the metanorma#168 feedstock template;
+# tebako#1124's standing rules). Every leg generates the CycloneDX 1.6
+# SBOM with the pinned tebako CLI's sbom verb (tebako#1120 — activates
+# when the tools pin reaches the release carrying it; the pin below
+# already does); the publish job attaches + signs the .cdx.json and runs
+# the osv-scanner parse smoke (report-only). The smoke's tool pin lives
+# HERE with the same discipline as the tools block (digest pinned, and
+# cross-checked against the release's own osv-scanner_SHA256SUMS at
+# fetch time).
+sbom:
+  osv_scanner:
+    repo: "google/osv-scanner"
+    version: "2.7.1"
+    sha256:
+      macos-arm64: "b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3"
+      macos-x86_64: "b8420d5485ba792626315f1bf9a5a2046e971d38eea75bf9090c38852dbc3b1b"
+      linux-gnu-x86_64: "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8"
+      linux-gnu-arm64: "983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81"
+
 # Signing (spec 09 §9; the metanorma/hello pattern): the tamatebako CI
 # signing subkey signs every payload asset + the registry entry carries
 # the signature pin. The publisher IS the tools block's pinned tebako
