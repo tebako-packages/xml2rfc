@@ -305,11 +305,12 @@ jobs:
     # native-extension build locked to the recipe's ABI line) with only a
     # DIFFERENT python line available must fail with the named exit-69
     # refusal — never a silent pick, never a crash. Exercises the pinned
-    # preference path and the unpinned download path. Uses the published
-    # artifact by design (the contract under test is the toolchain's, not
-    # this run's build). Locally proven 2026-09-08 against xml2rfc 3.34.0
-    # (baked ~> 3.13.0) × python 3.12.14: rc 69 + the named message on all
-    # three dispatch shapes.
+    # preference path and the unpinned download path at the install step
+    # (where the toolchain warms the entrypoint runtime). Uses the
+    # published artifact by design (the contract under test is the
+    # toolchain's, not this run's build). First proven at dispatch against
+    # xml2rfc 3.34.0 (baked ~> 3.13.0) × python 3.12.14: rc 69 + the named
+    # message; the install-step refusal carries the same contract.
     needs: plan
     runs-on: macos-15
     env:
@@ -360,22 +361,20 @@ jobs:
           GH_TOKEN: ${{ secrets.TEBAKO_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: HOST_IDS=macos-arm64 PY_V="$WRONG_LINE" MIRROR=out/wrong-line-mirror tools/stage_runtime
 
-      - name: Install the published payload against the wrong-line mirror
+      # `tebako install` warms the entrypoint runtime into the store
+      # (spec 16 §3.3/§6), so the wrong-line refusal now happens at the
+      # explicit install step rather than at first dispatch. Both the
+      # pinned-preference and the unpinned-resolution shapes are exercised
+      # here: each must fail with the named exit-69 refusal, never a
+      # silent pick, never a crash.
+      - name: Install refuses the pinned wrong line — named exit 69
         run: |
           set -euo pipefail
-          # the fresh home does not exist yet on this path — create it
-          # first (the publish job's proven-red lesson)
           mkdir -p "$TEBAKO_HOME"
           printf 'runtimes:\n  python:\n    version: "%s"\n    tebako: "%s"\n' "$WRONG_LINE" "$RUNTIME_TEBAKO" > "$TEBAKO_HOME/config.yaml"
           "$TEBAKO" add-registry "file://$PWD/tpkg-registry.yaml"
-          TEBAKO_RUNTIME_MIRROR="file://$PWD/out/wrong-line-mirror" "$TEBAKO" install "$PKG_NAME"
-          test -x "$TEBAKO_HOME/shims/$PKG_NAME"
-
-      - name: Assert the named refusal — pinned wrong line
-        run: |
-          set -euo pipefail
           set +e
-          out=$(TEBAKO_RUNTIME_MIRROR="file://$PWD/out/wrong-line-mirror" "$TEBAKO_HOME/shims/$PKG_NAME" --version 2>&1)
+          out=$(TEBAKO_RUNTIME_MIRROR="file://$PWD/out/wrong-line-mirror" "$TEBAKO" install "$PKG_NAME" 2>&1)
           rc=$?
           set -e
           echo "$out"
@@ -384,27 +383,21 @@ jobs:
           echo "$out" | grep -q "does not satisfy" || { echo "::error::the refusal must name the constraint mismatch: $out"; exit 1; }
           ! echo "$out" | grep -qi "panicked" || { echo "::error::a rust panic is never the refusal"; exit 1; }
 
-      - name: Assert the named refusal — unpinned download path
-        # TEBAKO_XML2RFC_VERSION must name an INSTALLED version. The
-        # recipe's version and the registry's published version
-        # legitimately differ between a version-bump PR and its publish
-        # (a pinned-but-absent version earns the shim's exit-65 refusal —
-        # not the exit-69 runtime refusal under test), and with NO pin the
-        # emptied config resolves nothing at all — the registry entry lives
-        # in the same config.yaml, so dispatch dies at version resolution
-        # before the runtime constraint is ever consulted. Derive the one
-        # version the install step put in the store.
+      - name: Install refuses the unpinned wrong line — named exit 69
         run: |
           set -euo pipefail
-          printf '' > "$TEBAKO_HOME/config.yaml"
-          installed="$(basename "$TEBAKO_HOME/payloads/$PKG_NAME"/*.tfs .tfs)"
+          rm -rf "$TEBAKO_HOME"
+          mkdir -p "$TEBAKO_HOME"
+          : > "$TEBAKO_HOME/config.yaml"
+          "$TEBAKO" add-registry "file://$PWD/tpkg-registry.yaml"
           set +e
-          out=$(TEBAKO_XML2RFC_VERSION="$installed" TEBAKO_RUNTIME_MIRROR="file://$PWD/out/wrong-line-mirror" "$TEBAKO_HOME/shims/$PKG_NAME" --version 2>&1)
+          out=$(TEBAKO_RUNTIME_MIRROR="file://$PWD/out/wrong-line-mirror" "$TEBAKO" install "$PKG_NAME" 2>&1)
           rc=$?
           set -e
           echo "$out"
           [ "$rc" -eq 69 ] || { echo "::error::expected exit 69, got $rc"; exit 1; }
-          echo "$out" | grep -qiE "no compatible runtime|satisf" || { echo "::error::the refusal must name the resolution failure: $out"; exit 1; }
+          [ "$rc" -lt 128 ] || { echo "::error::signal death ($rc), never a named error"; exit 1; }
+          echo "$out" | grep -qiE "does not satisfy|no compatible runtime|satisf" || { echo "::error::the refusal must name the resolution failure: $out"; exit 1; }
           ! echo "$out" | grep -qi "panicked" || { echo "::error::a rust panic is never the refusal"; exit 1; }
 
   release:
