@@ -388,7 +388,7 @@ jobs:
           set -euo pipefail
           rm -rf "$TEBAKO_HOME"
           mkdir -p "$TEBAKO_HOME"
-          : > "$TEBAKO_HOME/config.yaml"
+          printf '{}\n' > "$TEBAKO_HOME/config.yaml"
           "$TEBAKO" add-registry "file://$PWD/tpkg-registry.yaml"
           set +e
           out=$(TEBAKO_RUNTIME_MIRROR="file://$PWD/out/wrong-line-mirror" "$TEBAKO" install "$PKG_NAME" 2>&1)
