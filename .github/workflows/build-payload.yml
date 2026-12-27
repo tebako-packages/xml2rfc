@@ -112,7 +112,7 @@ jobs:
         # tebako + tfs (the imager is `tfs mkimage` — README decision 4's
         # deviation note); tebako-pkg/tebako-shim stay pinned for the
         # future press but are not leg inputs. The pins are cross-checked
-        # against the release's own SHA256SUMS (both anchored). For the
+        # against the release's per-asset .sha256 sidecars (both anchored). For the
         # musl legs these are the MUSL tool binaries — they execute
         # inside the container, so they land in the bind-mounted
         # workspace (.tools/), not on the host's PATH.
@@ -124,7 +124,12 @@ jobs:
           # error text, never a silent error page the sha pin then rejects.
           curl -fsSLO --retry 5 --retry-all-errors --retry-delay 3 "$base/$TEBAKO_ASSET"
           curl -fsSLO --retry 5 --retry-all-errors --retry-delay 3 "$base/$TFS_ASSET"
-          curl -fsSLO --retry 5 --retry-all-errors --retry-delay 3 "$base/SHA256SUMS"
+          # The release's write-once per-asset .sha256 sidecars are the trust
+          # anchors (the aggregate SHA256SUMS monolith is retired, tebako#1323).
+          : > SHA256SUMS
+          for sidecar_asset in "$TEBAKO_ASSET" "$TFS_ASSET"; do
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$base/$sidecar_asset.sha256" >> SHA256SUMS
+          done
           echo "$TEBAKO_SHA256  $TEBAKO_ASSET" > SHA256PINS
           echo "$TFS_SHA256  $TFS_ASSET" >> SHA256PINS
           if command -v sha256sum >/dev/null 2>&1; then sha256sum -c SHA256PINS; else shasum -a 256 -c SHA256PINS; fi
@@ -343,7 +348,10 @@ jobs:
           # error text, never a silent error page the sha pin then rejects.
           curl -fsSLO --retry 5 --retry-all-errors --retry-delay 3 "$base/$TEBAKO_ASSET"
           curl -fsSLO --retry 5 --retry-all-errors --retry-delay 3 "$base/$SHIM_ASSET"
-          curl -fsSLO --retry 5 --retry-all-errors --retry-delay 3 "$base/SHA256SUMS"
+          : > SHA256SUMS
+          for sidecar_asset in "$TEBAKO_ASSET" "$SHIM_ASSET"; do
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$base/$sidecar_asset.sha256" >> SHA256SUMS
+          done
           echo "$TEBAKO_SHA256  $TEBAKO_ASSET" > SHA256PINS
           echo "$SHIM_SHA256  $SHIM_ASSET" >> SHA256PINS
           shasum -a 256 -c SHA256PINS
